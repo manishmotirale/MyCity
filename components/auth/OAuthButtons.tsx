@@ -41,10 +41,12 @@ export function OAuthButtons({
   google,
   github,
   label,
+  callbackUrl = '/',
 }: {
   google: boolean;
   github: boolean;
   label: string;
+  callbackUrl?: string;
 }) {
   const [pending, setPending] = useState<string | null>(null);
 
@@ -58,7 +60,7 @@ export function OAuthButtons({
 
   function start(provider: string) {
     setPending(provider);
-    signIn(provider, { callbackUrl: '/' });
+    signIn(provider, { callbackUrl });
   }
 
   return (

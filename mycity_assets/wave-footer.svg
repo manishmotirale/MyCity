@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 135" width="1200" height="135" role="img" aria-label="MyCity — Build Better Cities. Together.">
+  <defs>
+    <linearGradient id="fBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060d1b"/>
+      <stop offset="100%" stop-color="#071822"/>
+    </linearGradient>
+    <linearGradient id="wave1" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#0284c7" stop-opacity="0.55"/>
+      <stop offset="50%" stop-color="#0ea5e9" stop-opacity="0.55"/>
+      <stop offset="100%" stop-color="#10b981" stop-opacity="0.55"/>
+    </linearGradient>
+    <linearGradient id="wave2" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#10b981" stop-opacity="0.35"/>
+      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.4"/>
+      <stop offset="100%" stop-color="#0284c7" stop-opacity="0.35"/>
+    </linearGradient>
+    <linearGradient id="ftText" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <clipPath id="footerClip">
+      <rect width="1200" height="135" rx="18"/>
+    </clipPath>
+  </defs>
+
+  <style>
+    .f { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    @keyframes driftLeft {
+      from { transform: translateX(0); }
+      to { transform: translateX(-600px); }
+    }
+    @keyframes driftRight {
+      from { transform: translateX(-600px); }
+      to { transform: translateX(0); }
+    }
+    @keyframes riseDot {
+      0% { transform: translateY(18px); opacity: 0; }
+      50% { opacity: 0.85; }
+      100% { transform: translateY(-22px); opacity: 0; }
+    }
+    .w1 { animation: driftLeft 10s linear infinite; }
+    .w2 { animation: driftRight 14s linear infinite; }
+    .p1 { animation: riseDot 3.4s ease-in-out infinite; }
+    .p2 { animation: riseDot 4.2s ease-in-out 1.1s infinite; }
+    .p3 { animation: riseDot 3.8s ease-in-out 2.1s infinite; }
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; }
+    }
+  </style>
+
+  <g clip-path="url(#footerClip)">
+    <rect width="1200" height="135" fill="url(#fBg)"/>
+
+    <!-- Animated layered sine waves -->
+    <g class="w2">
+      <path d="M0 92 Q150 62 300 92 T600 92 T900 92 T1200 92 T1500 92 T1800 92 L1800 140 L0 140 Z" fill="url(#wave2)"/>
+    </g>
+    <g class="w1">
+      <path d="M0 100 Q150 74 300 100 T600 100 T900 100 T1200 100 T1500 100 T1800 100 L1800 140 L0 140 Z" fill="url(#wave1)"/>
+    </g>
+
+    <!-- Rising civic particles -->
+    <circle cx="180" cy="86" r="2.5" fill="#38bdf8" class="p1"/>
+    <circle cx="340" cy="94" r="2" fill="#34d399" class="p2"/>
+    <circle cx="860" cy="90" r="2.5" fill="#fbbf24" class="p3"/>
+    <circle cx="1020" cy="86" r="2" fill="#38bdf8" class="p1"/>
+
+    <!-- Text -->
+    <text x="600" y="54" text-anchor="middle" fill="url(#ftText)" font-size="24" font-weight="800" letter-spacing="-0.3" class="f">
+      Build Better Cities. Together.
+    </text>
+    <text x="600" y="80" text-anchor="middle" fill="#cbd5e1" font-size="13.5" font-weight="500" class="f">
+      MyCity · Turning local civic problems into photo-verified progress
+    </text>
+
+    <rect x="0.75" y="0.75" width="1198.5" height="133.5" rx="17.5" fill="none" stroke="#94a3b8" stroke-opacity="0.2" stroke-width="1.5"/>
+  </g>
+</svg>

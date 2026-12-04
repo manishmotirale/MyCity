@@ -15,10 +15,12 @@ export function LoginForm({
   google,
   github,
   initialError,
+  callbackUrl = '/',
 }: {
   google: boolean;
   github: boolean;
   initialError: string | null;
+  callbackUrl?: string;
 }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -31,7 +33,11 @@ export function LoginForm({
     setLoading(true);
     setError(null);
 
-    const result = await signIn('credentials', { email, password, redirect: false });
+    const result = await signIn('credentials', {
+      email: email.trim().toLowerCase(),
+      password,
+      redirect: false,
+    });
 
     if (result?.error) {
       setError('The email or password is wrong.');
@@ -40,7 +46,7 @@ export function LoginForm({
     }
 
     toast({ title: 'Signed in', variant: 'success' });
-    router.push('/');
+    router.push(callbackUrl);
     router.refresh();
   }
 
@@ -64,7 +70,12 @@ export function LoginForm({
         </div>
       )}
 
-      <OAuthButtons google={google} github={github} label="or use your email" />
+      <OAuthButtons
+        google={google}
+        github={github}
+        label="or use your email"
+        callbackUrl={callbackUrl}
+      />
 
       <form onSubmit={handleSubmit} className="space-y-4">
         <div className="space-y-2">

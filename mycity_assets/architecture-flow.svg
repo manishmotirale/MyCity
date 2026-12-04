@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 325" width="1100" height="325" role="img" aria-label="MyCity Full-Stack Architecture and Animated Data Flow">
+  <defs>
+    <linearGradient id="archBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#060c18"/>
+      <stop offset="100%" stop-color="#0c172b"/>
+    </linearGradient>
+    <linearGradient id="coreGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0c2647"/>
+      <stop offset="100%" stop-color="#09292e"/>
+    </linearGradient>
+    <linearGradient id="coreStroke" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#38bdf8"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+  </defs>
+
+  <style>
+    .f { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .m { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    @keyframes wireFlow {
+      from { stroke-dashoffset: 36; }
+      to { stroke-dashoffset: 0; }
+    }
+    @keyframes corePulse {
+      0%, 100% { stroke-opacity: 0.55; }
+      50% { stroke-opacity: 1; }
+    }
+    .wire { stroke-dasharray: 6 6; animation: wireFlow 1.2s linear infinite; }
+    .wire-slow { stroke-dasharray: 6 6; animation: wireFlow 1.8s linear infinite; }
+    .core-box { animation: corePulse 3.4s ease-in-out infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; }
+    }
+  </style>
+
+  <!-- Container -->
+  <rect x="1" y="1" width="1098" height="323" rx="18" fill="url(#archBg)" stroke="#94a3b8" stroke-opacity="0.2" stroke-width="1.5"/>
+
+  <!-- Title -->
+  <text x="36" y="38" fill="#38bdf8" font-size="11.5" font-weight="700" letter-spacing="1.6" class="m">FULL-STACK ARCHITECTURE &amp; INTEGRATIONS</text>
+  <text x="1064" y="38" text-anchor="end" fill="#94a3b8" font-size="11.5" class="m">NEXT.JS 16 · REACT 19 · TYPESCRIPT · PRISMA</text>
+
+  <!-- Animated Wires: Left Roles -> Center Core -->
+  <g fill="none" stroke-width="2">
+    <path d="M236 104 C290 104, 300 148, 356 148" stroke="#38bdf8" stroke-opacity="0.7" class="wire"/>
+    <path d="M236 178 L356 178" stroke="#fbbf24" stroke-opacity="0.7" class="wire"/>
+    <path d="M236 252 C290 252, 300 208, 356 208" stroke="#c084fc" stroke-opacity="0.7" class="wire"/>
+  </g>
+
+  <!-- Animated Wires: Center Core -> Right Services -->
+  <g fill="none" stroke-width="2">
+    <path d="M674 128 C722 128, 730 82, 774 82" stroke="#34d399" stroke-opacity="0.75" class="wire-slow"/>
+    <path d="M674 152 C724 152, 730 132, 774 132" stroke="#38bdf8" stroke-opacity="0.75" class="wire"/>
+    <path d="M674 178 L774 178" stroke="#a855f7" stroke-opacity="0.75" class="wire-slow"/>
+    <path d="M674 204 C724 204, 730 226, 774 226" stroke="#f59e0b" stroke-opacity="0.75" class="wire"/>
+    <path d="M674 228 C722 228, 730 274, 774 274" stroke="#22d3ee" stroke-opacity="0.75" class="wire-slow"/>
+  </g>
+
+  <!-- LEFT COLUMN: ROLES -->
+  <g transform="translate(36, 76)">
+    <rect width="200" height="56" rx="13" fill="#0f172a" stroke="#38bdf8" stroke-opacity="0.4"/>
+    <circle cx="24" cy="28" r="6" fill="#38bdf8"/>
+    <text x="42" y="25" fill="#f1f5f9" font-size="14" font-weight="700" class="f">Citizens</text>
+    <text x="42" y="43" fill="#94a3b8" font-size="11.5" class="f">Report, vote, earn coins</text>
+  </g>
+
+  <g transform="translate(36, 150)">
+    <rect width="200" height="56" rx="13" fill="#0f172a" stroke="#f59e0b" stroke-opacity="0.4"/>
+    <circle cx="24" cy="28" r="6" fill="#fbbf24"/>
+    <text x="42" y="25" fill="#fde68a" font-size="14" font-weight="700" class="f">Authorities</text>
+    <text x="42" y="43" fill="#94a3b8" font-size="11.5" class="f">Queue, dispatch &amp; proof</text>
+  </g>
+
+  <g transform="translate(36, 224)">
+    <rect width="200" height="56" rx="13" fill="#0f172a" stroke="#a855f7" stroke-opacity="0.4"/>
+    <circle cx="24" cy="28" r="6" fill="#c084fc"/>
+    <text x="42" y="25" fill="#e9d5ff" font-size="14" font-weight="700" class="f">City Admins</text>
+    <text x="42" y="43" fill="#94a3b8" font-size="11.5" class="f">Analytics, fix rate &amp; users</text>
+  </g>
+
+  <!-- CENTER CORE: NEXT.JS 16 APP -->
+  <g transform="translate(356, 80)">
+    <rect width="318" height="196" rx="18" fill="url(#coreGrad)" stroke="url(#coreStroke)" stroke-width="2" class="core-box"/>
+    <rect x="20" y="18" width="278" height="30" rx="8" fill="#0ea5e9" fill-opacity="0.14"/>
+    <text x="159" y="37" text-anchor="middle" fill="#7dd3fc" font-size="12.5" font-weight="700" letter-spacing="0.8" class="m">NEXT.JS 16 APP ROUTER</text>
+
+    <rect x="20" y="60" width="132" height="54" rx="10" fill="#071120" stroke="#334155"/>
+    <text x="86" y="82" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700" class="f">RSC + Actions</text>
+    <text x="86" y="100" text-anchor="middle" fill="#94a3b8" font-size="10.5" class="m">Feed · Dashboard</text>
+
+    <rect x="166" y="60" width="132" height="54" rx="10" fill="#071120" stroke="#334155"/>
+    <text x="232" y="82" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="700" class="f">proxy.ts Guard</text>
+    <text x="232" y="100" text-anchor="middle" fill="#94a3b8" font-size="10.5" class="m">RBAC Route Auth</text>
+
+    <rect x="20" y="126" width="278" height="52" rx="10" fill="#071120" stroke="#334155"/>
+    <text x="159" y="148" text-anchor="middle" fill="#a7f3d0" font-size="12" font-weight="700" class="f">REST APIs &amp; Zod Validation</text>
+    <text x="159" y="166" text-anchor="middle" fill="#94a3b8" font-size="10.5" class="m">/api/issues · /api/upload · /api/ai</text>
+  </g>
+
+  <!-- RIGHT COLUMN: 5 SERVICES -->
+  <g transform="translate(774, 60)">
+    <rect width="290" height="42" rx="11" fill="#0f172a" stroke="#10b981" stroke-opacity="0.45"/>
+    <circle cx="20" cy="21" r="4.5" fill="#34d399"/>
+    <text x="34" y="19" fill="#d1fae5" font-size="12.5" font-weight="700" class="f">PostgreSQL (Neon) + Prisma</text>
+    <text x="34" y="34" fill="#94a3b8" font-size="10.5" class="m">Issues · Upvotes · Coin Ledger</text>
+  </g>
+
+  <g transform="translate(774, 110)">
+    <rect width="290" height="42" rx="11" fill="#0f172a" stroke="#0ea5e9" stroke-opacity="0.45"/>
+    <circle cx="20" cy="21" r="4.5" fill="#38bdf8"/>
+    <text x="34" y="19" fill="#e0f2fe" font-size="12.5" font-weight="700" class="f">AI Vision Photo Analysis</text>
+    <text x="34" y="34" fill="#94a3b8" font-size="10.5" class="m">Gemini 2.5 Flash · OpenAI · Draft</text>
+  </g>
+
+  <g transform="translate(774, 158)">
+    <rect width="290" height="42" rx="11" fill="#0f172a" stroke="#a855f7" stroke-opacity="0.45"/>
+    <circle cx="20" cy="21" r="4.5" fill="#c084fc"/>
+    <text x="34" y="19" fill="#f3e8ff" font-size="12.5" font-weight="700" class="f">NextAuth.js v4 Auth</text>
+    <text x="34" y="34" fill="#94a3b8" font-size="10.5" class="m">Google · GitHub · bcrypt JWT</text>
+  </g>
+
+  <g transform="translate(774, 206)">
+    <rect width="290" height="42" rx="11" fill="#0f172a" stroke="#f59e0b" stroke-opacity="0.45"/>
+    <circle cx="20" cy="21" r="4.5" fill="#fbbf24"/>
+    <text x="34" y="19" fill="#fef3c7" font-size="12.5" font-weight="700" class="f">Cloudinary Signed Uploads</text>
+    <text x="34" y="34" fill="#94a3b8" font-size="10.5" class="m">Direct browser → CDN (10MB max)</text>
+  </g>
+
+  <g transform="translate(774, 254)">
+    <rect width="290" height="42" rx="11" fill="#0f172a" stroke="#06b6d4" stroke-opacity="0.45"/>
+    <circle cx="20" cy="21" r="4.5" fill="#22d3ee"/>
+    <text x="34" y="19" fill="#cffafe" font-size="12.5" font-weight="700" class="f">Leaflet + OpenStreetMap</text>
+    <text x="34" y="34" fill="#94a3b8" font-size="10.5" class="m">Live Map · Nominatim Geocoding</text>
+  </g>
+</svg>

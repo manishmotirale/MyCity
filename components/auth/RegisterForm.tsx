@@ -25,7 +25,8 @@ export function RegisterForm({ google, github }: { google: boolean; github: bool
     setLoading(true);
     setError(null);
 
-    const result = await registerUser({ name, email, password });
+    const normalizedEmail = email.trim().toLowerCase();
+    const result = await registerUser({ name, email: normalizedEmail, password });
 
     if (result?.error) {
       setError(result.error);
@@ -33,7 +34,11 @@ export function RegisterForm({ google, github }: { google: boolean; github: bool
       return;
     }
 
-    const signInResult = await signIn('credentials', { email, password, redirect: false });
+    const signInResult = await signIn('credentials', {
+      email: normalizedEmail,
+      password,
+      redirect: false,
+    });
     if (signInResult?.ok) {
       toast({ title: 'Account created', description: 'You are signed in.', variant: 'success' });
       router.push('/');

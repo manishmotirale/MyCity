@@ -65,9 +65,9 @@ export default function AuthorityPage() {
   }
 
   const tabs: { value: TabType; label: string; icon: React.ElementType; color: string }[] = [
-    { value: 'VALIDATED', label: 'Awaiting Action', icon: TrendingUp, color: 'text-amber-400' },
+    { value: 'VALIDATED', label: 'Awaiting Action', icon: TrendingUp, color: 'text-amber-600 dark:text-amber-400' },
     { value: 'IN_PROGRESS', label: 'In Progress', icon: Wrench, color: 'text-primary' },
-    { value: 'RESOLVED', label: 'Resolved', icon: CheckCircle2, color: 'text-emerald-400' },
+    { value: 'RESOLVED', label: 'Resolved', icon: CheckCircle2, color: 'text-emerald-600 dark:text-emerald-400' },
   ];
 
   return (

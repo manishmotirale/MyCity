@@ -1,19 +1,73 @@
-import { Check } from 'lucide-react';
+'use client';
+
+import { useState } from 'react';
+import { Check, Sparkles, Loader2 } from 'lucide-react';
 import { Label } from '@/components/ui/label';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Button } from '@/components/ui/button';
 import { CATEGORY_META } from '@/lib/constants';
+import { toast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
 interface Step1DetailsProps {
-  data: { title: string; description: string; category: string };
-  onChange: (field: string, value: string) => void;
+  data: { title: string; description: string; category: string; photoUrl?: string; address?: string };
+  onChange: (field: 'title' | 'description' | 'category', value: string) => void;
   errors: Record<string, string>;
 }
 
 const CATEGORIES = Object.entries(CATEGORY_META);
 
 export function Step1Details({ data, onChange, errors }: Step1DetailsProps) {
+  const [drafting, setDrafting] = useState(false);
+
+  async function handleDraftDescription() {
+    if (!data.photoUrl) return;
+    setDrafting(true);
+    try {
+      const res = await fetch('/api/ai/analyze-issue', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          imageUrl: data.photoUrl,
+          categoryHint: data.category || undefined,
+          addressHint: data.address || undefined,
+        }),
+      });
+      const payload = await res.json();
+      if (!res.ok) {
+        toast({
+          title: 'Could not generate description',
+          description: payload.error ?? 'Try again in a moment.',
+          variant: 'destructive',
+        });
+        return;
+      }
+      if (!data.category && payload.suggestion?.category) {
+        onChange('category', payload.suggestion.category);
+      }
+      if (!data.title.trim() && payload.suggestion?.title) {
+        onChange('title', payload.suggestion.title);
+      }
+      if (payload.suggestion?.description) {
+        onChange('description', payload.suggestion.description);
+      }
+      toast({
+        title:
+          payload.mode === 'ai-vision' ? 'Description generated from photo' : 'Smart draft ready',
+        description: payload.note ?? 'Review and edit the description before submitting.',
+        variant: 'success',
+      });
+    } catch {
+      toast({
+        title: 'AI assist unavailable',
+        description: 'Please enter the description manually.',
+        variant: 'destructive',
+      });
+    } finally {
+      setDrafting(false);
+    }
+  }
   return (
     <div className="space-y-6">
       <div>
@@ -99,9 +153,29 @@ export function Step1Details({ data, onChange, errors }: Step1DetailsProps) {
 
       {/* Description */}
       <div className="space-y-2">
-        <Label htmlFor="description">
-          Description <span className="text-muted-foreground">*</span>
-        </Label>
+        <div className="flex items-center justify-between gap-2">
+          <Label htmlFor="description">
+            Description <span className="text-muted-foreground">*</span>
+          </Label>
+          {data.photoUrl && (
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={handleDraftDescription}
+              disabled={drafting}
+              className="h-7 px-2.5 text-xs text-primary hover:text-primary gap-1.5"
+              id="details-ai-draft-btn"
+            >
+              {drafting ? (
+                <Loader2 className="w-3.5 h-3.5 animate-spin" />
+              ) : (
+                <Sparkles className="w-3.5 h-3.5" />
+              )}
+              {drafting ? 'Analyzing photo...' : 'AI write from photo'}
+            </Button>
+          )}
+        </div>
         <Textarea
           id="description"
           placeholder="How long has it been there? Is anyone at risk? Which side of the road, near which landmark?"

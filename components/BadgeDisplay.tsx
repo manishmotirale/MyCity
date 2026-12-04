@@ -72,7 +72,7 @@ export function BadgeDisplay({
             )}
             title={meta.description}
           >
-            <BadgeMedal type={type} size={compact ? 40 : 56} locked={!isEarned} index={i} />
+            <BadgeMedal type={type} size={56} locked={!isEarned} index={i} />
 
             <div className="min-w-0">
               <p

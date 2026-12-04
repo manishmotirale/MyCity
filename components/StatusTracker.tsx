@@ -2,10 +2,10 @@ import { Check, Wrench, Shield } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 const STAGES = [
-  { label: 'Submitted', icon: Shield, color: 'text-muted-foreground', activeColor: 'text-primary', bgActive: 'bg-sky-500', ring: 'ring-sky-500/30' },
-  { label: 'Validated', icon: Check, color: 'text-muted-foreground', activeColor: 'text-amber-400', bgActive: 'bg-amber-500', ring: 'ring-amber-500/30' },
-  { label: 'In Progress', icon: Wrench, color: 'text-muted-foreground', activeColor: 'text-primary', bgActive: 'bg-sky-500', ring: 'ring-sky-500/30' },
-  { label: 'Resolved', icon: Check, color: 'text-muted-foreground', activeColor: 'text-emerald-400', bgActive: 'bg-emerald-500', ring: 'ring-emerald-500/30' },
+  { label: 'Submitted', icon: Shield, activeColor: 'text-primary', bgActive: 'bg-sky-500', ring: 'ring-sky-500/30' },
+  { label: 'Validated', icon: Check, activeColor: 'text-amber-600 dark:text-amber-400', bgActive: 'bg-amber-500', ring: 'ring-amber-500/30' },
+  { label: 'In Progress', icon: Wrench, activeColor: 'text-primary', bgActive: 'bg-sky-500', ring: 'ring-sky-500/30' },
+  { label: 'Resolved', icon: Check, activeColor: 'text-emerald-600 dark:text-emerald-400', bgActive: 'bg-emerald-500', ring: 'ring-emerald-500/30' },
 ];
 
 const STATUS_TO_STEP: Record<string, number> = {
@@ -26,12 +26,13 @@ export function StatusTracker({ status }: StatusTrackerProps) {
     <div className="w-full py-4">
       <div className="relative flex items-center justify-between">
         {/* Connecting line */}
-        <div className="absolute top-5 left-0 right-0 h-px bg-foreground/10 z-0" />
-        {/* Progress line */}
-        <div
-          className="absolute top-5 left-0 h-px bg-gradient-to-r from-sky-500 to-emerald-500 z-0 transition-all duration-700"
-          style={{ width: `${(currentStep / (STAGES.length - 1)) * 100}%` }}
-        />
+        <div className="absolute top-5 left-5 right-5 h-0.5 bg-foreground/10 z-0 rounded-full overflow-hidden">
+          {/* Progress line */}
+          <div
+            className="h-full bg-gradient-to-r from-sky-500 to-emerald-500 transition-all duration-700"
+            style={{ width: `${(currentStep / (STAGES.length - 1)) * 100}%` }}
+          />
+        </div>
 
         {STAGES.map((stage, idx) => {
           const Icon = stage.icon;
@@ -63,7 +64,11 @@ export function StatusTracker({ status }: StatusTrackerProps) {
               <span
                 className={cn(
                   'text-xs font-medium whitespace-nowrap transition-colors',
-                  isCompleted ? 'text-emerald-400' : isActive ? stage.activeColor : 'text-muted-foreground'
+                  isCompleted
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : isActive
+                    ? stage.activeColor
+                    : 'text-muted-foreground'
                 )}
               >
                 {stage.label}

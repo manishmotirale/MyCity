@@ -1,0 +1,212 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1100 320" width="1100" height="320" role="img" aria-label="MyCity Gamified Civic Rewards, Animated Hexagonal Medals and Civic Coins">
+  <defs>
+    <linearGradient id="gBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#070d19"/>
+      <stop offset="100%" stop-color="#0c1527"/>
+    </linearGradient>
+
+    <linearGradient id="plateAmber" x1="0%" y1="0%" x2="40%" y2="100%">
+      <stop offset="0%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#b45309"/>
+    </linearGradient>
+    <linearGradient id="plateSky" x1="0%" y1="0%" x2="40%" y2="100%">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="100%" stop-color="#0369a1"/>
+    </linearGradient>
+    <linearGradient id="plateEmerald" x1="0%" y1="0%" x2="40%" y2="100%">
+      <stop offset="0%" stop-color="#6ee7b7"/>
+      <stop offset="100%" stop-color="#047857"/>
+    </linearGradient>
+
+    <linearGradient id="bevel" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.45"/>
+      <stop offset="45%" stop-color="#ffffff" stop-opacity="0.05"/>
+      <stop offset="100%" stop-color="#000000" stop-opacity="0.22"/>
+    </linearGradient>
+
+    <linearGradient id="coinBar" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#f59e0b"/>
+      <stop offset="50%" stop-color="#fbbf24"/>
+      <stop offset="100%" stop-color="#10b981"/>
+    </linearGradient>
+
+    <clipPath id="hexClip">
+      <path d="M32 3.5 55 16.75v30.5L32 60.5 9 47.25v-30.5Z"/>
+    </clipPath>
+
+    <filter id="sparkGlow" x="-60%" y="-60%" width="220%" height="220%">
+      <feGaussianBlur stdDeviation="2.5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+  </defs>
+
+  <style>
+    .f { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif; }
+    .m { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+
+    @keyframes glareSweep {
+      0% { transform: translateX(-38px) skewX(-18deg); }
+      45%, 100% { transform: translateX(92px) skewX(-18deg); }
+    }
+    @keyframes medalBob {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-4px); }
+    }
+    @keyframes twinkleStar {
+      0%, 100% { opacity: 0.15; transform: scale(0.6); }
+      50% { opacity: 1; transform: scale(1.15); }
+    }
+    @keyframes barShimmer {
+      0% { transform: translateX(-160px); }
+      100% { transform: translateX(760px); }
+    }
+
+    .glare-1 { animation: glareSweep 4.2s ease-in-out infinite; }
+    .glare-2 { animation: glareSweep 4.2s ease-in-out 1.4s infinite; }
+    .glare-3 { animation: glareSweep 4.2s ease-in-out 2.8s infinite; }
+    .bob-1 { animation: medalBob 3.4s ease-in-out infinite; }
+    .bob-2 { animation: medalBob 3.4s ease-in-out 0.7s infinite; }
+    .bob-3 { animation: medalBob 3.4s ease-in-out 1.4s infinite; }
+    .tw-1 { transform-box: fill-box; transform-origin: center; animation: twinkleStar 2.6s ease-in-out infinite; }
+    .tw-2 { transform-box: fill-box; transform-origin: center; animation: twinkleStar 2.6s ease-in-out 1.2s infinite; }
+    .bar-shine { animation: barShimmer 3.2s linear infinite; }
+
+    @media (prefers-reduced-motion: reduce) {
+      * { animation: none !important; }
+    }
+  </style>
+
+  <!-- Outer card -->
+  <rect x="1" y="1" width="1098" height="318" rx="18" fill="url(#gBg)" stroke="#94a3b8" stroke-opacity="0.2" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <text x="36" y="40" fill="#fbbf24" font-size="11.5" font-weight="700" letter-spacing="1.6" class="m">GAMIFIED CIVIC PARTICIPATION · MEDALS &amp; COINS</text>
+  <text x="1064" y="40" text-anchor="end" fill="#94a3b8" font-size="11.5" class="m">IDEMPOTENT LEDGER · +10 REP PER BADGE</text>
+
+  <!-- 3 MEDAL CARDS -->
+  <!-- CARD 1: First Responder -->
+  <g transform="translate(36, 62)">
+    <rect width="326" height="128" rx="16" fill="#0f172a" fill-opacity="0.82" stroke="#f59e0b" stroke-opacity="0.32" stroke-width="1.2"/>
+    <g transform="translate(22, 24)" class="bob-1">
+      <circle cx="38" cy="38" r="34" fill="#f59e0b" fill-opacity="0.14"/>
+      <g transform="translate(6, 6)">
+        <path d="M22 47 L14 61 L22.5 58.5 L26 63 L32 50 Z" fill="#92400e" opacity="0.9"/>
+        <path d="M42 47 L50 61 L41.5 58.5 L38 63 L32 50 Z" fill="#92400e" opacity="0.75"/>
+        <path d="M32 3.5 55 16.75v30.5L32 60.5 9 47.25v-30.5Z" fill="url(#plateAmber)" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.5"/>
+        <path d="M32 3.5 55 16.75v30.5L32 60.5 9 47.25v-30.5Z" fill="url(#bevel)"/>
+        <path d="M32 9.5 49.5 19.8v24.4L32 54.5 14.5 44.2V19.8Z" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.1"/>
+        <!-- Map Pin Device -->
+        <g fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M32 20a7 7 0 0 1 7 7c0 5-7 12-7 12s-7-7-7-12a7 7 0 0 1 7-7Z"/>
+          <circle cx="32" cy="27" r="2.4" fill="#ffffff" stroke="none"/>
+          <path d="M22 44h20"/>
+        </g>
+        <g clip-path="url(#hexClip)">
+          <rect x="0" y="-6" width="16" height="76" fill="#ffffff" opacity="0.32" class="glare-1"/>
+        </g>
+      </g>
+      <circle cx="64" cy="12" r="2.5" fill="#fef08a" filter="url(#sparkGlow)" class="tw-1"/>
+      <circle cx="10" cy="58" r="2" fill="#fde047" filter="url(#sparkGlow)" class="tw-2"/>
+    </g>
+    <text x="112" y="46" fill="#fef3c7" font-size="16" font-weight="700" class="f">First Responder</text>
+    <text x="112" y="68" fill="#94a3b8" font-size="12.5" class="f">File your first civic issue</text>
+    <text x="112" y="86" fill="#94a3b8" font-size="12.5" class="f">report on the map</text>
+    <rect x="112" y="96" width="156" height="22" rx="11" fill="#f59e0b" fill-opacity="0.16" stroke="#fbbf24" stroke-opacity="0.4"/>
+    <text x="190" y="111" text-anchor="middle" fill="#fde68a" font-size="10.5" font-weight="600" class="m">+25 COINS · +10 REP</text>
+  </g>
+
+  <!-- CARD 2: Community Pillar -->
+  <g transform="translate(387, 62)">
+    <rect width="326" height="128" rx="16" fill="#0f172a" fill-opacity="0.82" stroke="#0ea5e9" stroke-opacity="0.35" stroke-width="1.2"/>
+    <g transform="translate(22, 24)" class="bob-2">
+      <circle cx="38" cy="38" r="34" fill="#0ea5e9" fill-opacity="0.14"/>
+      <g transform="translate(6, 6)">
+        <path d="M22 47 L14 61 L22.5 58.5 L26 63 L32 50 Z" fill="#075985" opacity="0.9"/>
+        <path d="M42 47 L50 61 L41.5 58.5 L38 63 L32 50 Z" fill="#075985" opacity="0.75"/>
+        <path d="M32 3.5 55 16.75v30.5L32 60.5 9 47.25v-30.5Z" fill="url(#plateSky)" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.5"/>
+        <path d="M32 3.5 55 16.75v30.5L32 60.5 9 47.25v-30.5Z" fill="url(#bevel)"/>
+        <path d="M32 9.5 49.5 19.8v24.4L32 54.5 14.5 44.2V19.8Z" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.1"/>
+        <!-- Rising Chevrons Device -->
+        <g fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M23 38l9-8 9 8"/>
+          <path d="M23 30l9-8 9 8" opacity="0.78"/>
+          <path d="M26 45h12" opacity="0.58"/>
+        </g>
+        <g clip-path="url(#hexClip)">
+          <rect x="0" y="-6" width="16" height="76" fill="#ffffff" opacity="0.32" class="glare-2"/>
+        </g>
+      </g>
+      <circle cx="64" cy="12" r="2.5" fill="#bae6fd" filter="url(#sparkGlow)" class="tw-2"/>
+      <circle cx="10" cy="58" r="2" fill="#7dd3fc" filter="url(#sparkGlow)" class="tw-1"/>
+    </g>
+    <text x="112" y="46" fill="#e0f2fe" font-size="16" font-weight="700" class="f">Community Pillar</text>
+    <text x="112" y="68" fill="#94a3b8" font-size="12.5" class="f">Upvote 10 reports filed</text>
+    <text x="112" y="86" fill="#94a3b8" font-size="12.5" class="f">by your neighbours</text>
+    <rect x="112" y="96" width="156" height="22" rx="11" fill="#0ea5e9" fill-opacity="0.16" stroke="#38bdf8" stroke-opacity="0.4"/>
+    <text x="190" y="111" text-anchor="middle" fill="#bae6fd" font-size="10.5" font-weight="600" class="m">+25 COINS · +10 REP</text>
+  </g>
+
+  <!-- CARD 3: Impact Hero -->
+  <g transform="translate(738, 62)">
+    <rect width="326" height="128" rx="16" fill="#0f172a" fill-opacity="0.82" stroke="#10b981" stroke-opacity="0.38" stroke-width="1.2"/>
+    <g transform="translate(22, 24)" class="bob-3">
+      <circle cx="38" cy="38" r="34" fill="#10b981" fill-opacity="0.14"/>
+      <g transform="translate(6, 6)">
+        <path d="M22 47 L14 61 L22.5 58.5 L26 63 L32 50 Z" fill="#065f46" opacity="0.9"/>
+        <path d="M42 47 L50 61 L41.5 58.5 L38 63 L32 50 Z" fill="#065f46" opacity="0.75"/>
+        <path d="M32 3.5 55 16.75v30.5L32 60.5 9 47.25v-30.5Z" fill="url(#plateEmerald)" stroke="#ffffff" stroke-opacity="0.35" stroke-width="1.5"/>
+        <path d="M32 3.5 55 16.75v30.5L32 60.5 9 47.25v-30.5Z" fill="url(#bevel)"/>
+        <path d="M32 9.5 49.5 19.8v24.4L32 54.5 14.5 44.2V19.8Z" fill="none" stroke="#ffffff" stroke-opacity="0.28" stroke-width="1.1"/>
+        <!-- Wrench + Checkmark Device -->
+        <g fill="none" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M24 41l11-11"/>
+          <path d="M33 24a5 5 0 0 0 6.8 6.6l3.6 3.6a2.4 2.4 0 0 1-3.4 3.4l-3.6-3.6A5 5 0 0 0 33 24Z"/>
+          <path d="M22 32.5l3.2 3.2L31 30" opacity="0.88"/>
+        </g>
+        <g clip-path="url(#hexClip)">
+          <rect x="0" y="-6" width="16" height="76" fill="#ffffff" opacity="0.32" class="glare-3"/>
+        </g>
+      </g>
+      <circle cx="64" cy="12" r="2.5" fill="#a7f3d0" filter="url(#sparkGlow)" class="tw-1"/>
+      <circle cx="10" cy="58" r="2" fill="#6ee7b7" filter="url(#sparkGlow)" class="tw-2"/>
+    </g>
+    <text x="112" y="46" fill="#d1fae5" font-size="16" font-weight="700" class="f">Impact Hero</text>
+    <text x="112" y="68" fill="#94a3b8" font-size="12.5" class="f">A report you filed is</text>
+    <text x="112" y="86" fill="#94a3b8" font-size="12.5" class="f">repaired with photo proof</text>
+    <rect x="112" y="96" width="156" height="22" rx="11" fill="#10b981" fill-opacity="0.16" stroke="#34d399" stroke-opacity="0.45"/>
+    <text x="190" y="111" text-anchor="middle" fill="#a7f3d0" font-size="10.5" font-weight="600" class="m">+25 COINS · +10 REP</text>
+  </g>
+
+  <!-- BOTTOM CIVIC COIN PAYOUT STRIP -->
+  <g transform="translate(36, 212)">
+    <rect width="242" height="48" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+    <text x="18" y="30" fill="#fbbf24" font-size="18" font-weight="800" class="m">+10</text>
+    <text x="68" y="29" fill="#e2e8f0" font-size="13" font-weight="600" class="f">File a new report</text>
+
+    <rect x="262" width="242" height="48" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+    <text x="280" y="30" fill="#38bdf8" font-size="18" font-weight="800" class="m">+2</text>
+    <text x="320" y="29" fill="#e2e8f0" font-size="13" font-weight="600" class="f">Back a neighbour</text>
+
+    <rect x="524" width="242" height="48" rx="12" fill="#0f172a" stroke="#334155" stroke-width="1"/>
+    <text x="542" y="30" fill="#c084fc" font-size="18" font-weight="800" class="m">+25</text>
+    <text x="592" y="29" fill="#e2e8f0" font-size="13" font-weight="600" class="f">Unlock any badge</text>
+
+    <rect x="786" width="242" height="48" rx="12" fill="#0f172a" stroke="#10b981" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="804" y="30" fill="#34d399" font-size="18" font-weight="800" class="m">+50</text>
+    <text x="854" y="29" fill="#d1fae5" font-size="13" font-weight="600" class="f">Report gets fixed</text>
+  </g>
+
+  <!-- Reward progress bar -->
+  <g transform="translate(36, 276)">
+    <text x="0" y="13" fill="#94a3b8" font-size="11.5" font-weight="600" class="m">REWARD MILESTONE</text>
+    <rect x="160" y="4" width="728" height="12" rx="6" fill="#1e293b"/>
+    <clipPath id="progClip">
+      <rect x="160" y="4" width="540" height="12" rx="6"/>
+    </clipPath>
+    <rect x="160" y="4" width="540" height="12" rx="6" fill="url(#coinBar)"/>
+    <g clip-path="url(#progClip)">
+      <rect x="160" y="0" width="90" height="20" fill="#ffffff" opacity="0.3" class="bar-shine"/>
+    </g>
+    <text x="1028" y="13" text-anchor="end" fill="#fde68a" font-size="11.5" font-weight="700" class="m">500 CIVIC COINS</text>
+  </g>
+</svg>

@@ -1,8 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { IssueStatus } from '@prisma/client';
+import { getServerSession } from 'next-auth';
+import { IssueCategory, IssueStatus } from '@prisma/client';
+import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 
 const STATUSES = Object.values(IssueStatus);
+const CATEGORIES = Object.values(IssueCategory);
 
 // Reads search params, so it can never be prerendered. Declaring this stops the
 // build from attempting static analysis and logging a dynamic-usage error.
@@ -10,12 +13,14 @@ export const dynamic = 'force-dynamic';
 
 /**
  * GET /api/issues — list issues, optionally filtered by status or author.
- * Used by the authority dashboard, which refetches on tab change.
- *
- * Issues are public, so this is unauthenticated by design. It deliberately does
- * not expose who upvoted what — only the totals.
+ * Requires a signed-in session so live reports are only exposed after login.
  */
 export async function GET(req: NextRequest) {
+  const session = await getServerSession(authOptions);
+  if (!session?.user) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   try {
     const { searchParams } = new URL(req.url);
     const sort = searchParams.get('sort') ?? 'newest';
@@ -27,9 +32,16 @@ export async function GET(req: NextRequest) {
     }
     const status = requestedStatus as IssueStatus | null;
 
+    const requestedCategory = searchParams.get('category');
+    if (requestedCategory && !CATEGORIES.includes(requestedCategory as IssueCategory)) {
+      return NextResponse.json({ error: 'Unknown category filter.' }, { status: 400 });
+    }
+    const category = requestedCategory as IssueCategory | null;
+
     const issues = await prisma.issue.findMany({
       where: {
         ...(status ? { status } : {}),
+        ...(category ? { category } : {}),
         ...(authorId ? { authorId } : {}),
       },
       include: {

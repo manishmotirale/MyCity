@@ -77,7 +77,7 @@ export function PlatformStats({
 
         <div className="grid grid-cols-2 gap-4 mt-6 pt-5 border-t border-foreground/5">
           <div>
-            <p className="text-xl font-bold text-emerald-400">
+            <p className="text-xl font-bold text-emerald-600 dark:text-emerald-400 tabular-nums">
               {Math.round((resolved / total) * 100)}%
             </p>
             <p className="text-xs text-muted-foreground mt-0.5">Fix rate</p>

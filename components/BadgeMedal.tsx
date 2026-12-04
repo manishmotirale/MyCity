@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { cn } from '@/lib/utils';
 
 /**
@@ -89,7 +90,8 @@ export function BadgeMedal({
   className,
 }: BadgeMedalProps) {
   const theme = THEMES[type];
-  const uid = `${type}-${locked ? 'locked' : 'earned'}`;
+  const reactId = useId();
+  const uid = `${type}-${locked ? 'locked' : 'earned'}-${reactId.replace(/:/g, '')}`;
 
   return (
     <div

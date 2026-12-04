@@ -149,5 +149,5 @@ export const BADGE_META = {
   },
 } as const;
 
-// ─── Mapbox default center (India) ────────────────────────────────────────────
+// ─── Map default center (India) ───────────────────────────────────────────────
 export const MAP_DEFAULT_CENTER = { lng: 78.9629, lat: 20.5937, zoom: 4 };

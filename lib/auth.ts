@@ -1,4 +1,5 @@
-import { NextAuthOptions } from 'next-auth';
+import { cache } from 'react';
+import { getServerSession, type NextAuthOptions } from 'next-auth';
 import { PrismaAdapter } from '@auth/prisma-adapter';
 import GoogleProvider from 'next-auth/providers/google';
 import GitHubProvider from 'next-auth/providers/github';
@@ -13,28 +14,36 @@ export const enabledOAuthProviders = {
 };
 
 export const authOptions: NextAuthOptions = {
-  adapter: PrismaAdapter(prisma) as any,
+  adapter: PrismaAdapter(prisma) as NextAuthOptions['adapter'],
   session: { strategy: 'jwt' },
   pages: {
     signIn: '/login',
     error: '/login',
   },
   providers: [
-    GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID ?? '',
-      clientSecret: process.env.GOOGLE_CLIENT_SECRET ?? '',
-      // Attach Google to an existing account with the same email instead of
-      // failing with OAuthAccountNotLinked. Safe here because Google verifies
-      // the email address it reports; never enable this for a provider that
-      // does not, or someone could claim an account by faking an email.
-      allowDangerousEmailAccountLinking: true,
-    }),
-    GitHubProvider({
-      clientId: process.env.GITHUB_ID ?? '',
-      clientSecret: process.env.GITHUB_SECRET ?? '',
-      // GitHub only returns a verified primary email, so the same reasoning applies.
-      allowDangerousEmailAccountLinking: true,
-    }),
+    ...(enabledOAuthProviders.google
+      ? [
+          GoogleProvider({
+            clientId: process.env.GOOGLE_CLIENT_ID!,
+            clientSecret: process.env.GOOGLE_CLIENT_SECRET!,
+            // Attach Google to an existing account with the same email instead of
+            // failing with OAuthAccountNotLinked. Safe here because Google verifies
+            // the email address it reports; never enable this for a provider that
+            // does not, or someone could claim an account by faking an email.
+            allowDangerousEmailAccountLinking: true,
+          }),
+        ]
+      : []),
+    ...(enabledOAuthProviders.github
+      ? [
+          GitHubProvider({
+            clientId: process.env.GITHUB_ID!,
+            clientSecret: process.env.GITHUB_SECRET!,
+            // GitHub only returns a verified primary email, so the same reasoning applies.
+            allowDangerousEmailAccountLinking: true,
+          }),
+        ]
+      : []),
     CredentialsProvider({
       name: 'credentials',
       credentials: {
@@ -43,10 +52,11 @@ export const authOptions: NextAuthOptions = {
       },
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null;
+        const normalizedEmail = credentials.email.trim().toLowerCase();
 
         try {
           const user = await prisma.user.findUnique({
-            where: { email: credentials.email },
+            where: { email: normalizedEmail },
           });
 
           if (!user || !user.password) return null;
@@ -72,18 +82,23 @@ export const authOptions: NextAuthOptions = {
     async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
-        token.role = (user as any).role ?? 'CITIZEN';
+        token.role = 'role' in user && typeof user.role === 'string' ? user.role : 'CITIZEN';
       }
-      // Refresh role from DB on each token refresh
+      // Refresh role and profile identity from DB so role changes and profile
+      // edits (name/avatar) appear in the navbar without forcing a re-login.
       if (token.id) {
         try {
           const dbUser = await prisma.user.findUnique({
             where: { id: token.id as string },
-            select: { role: true },
+            select: { role: true, name: true, image: true },
           });
-          if (dbUser) token.role = dbUser.role;
+          if (dbUser) {
+            token.role = dbUser.role;
+            token.name = dbUser.name;
+            token.picture = dbUser.image;
+          }
         } catch {
-          // DB not connected — keep existing token role
+          // DB not connected — keep existing token fields
         }
       }
       return token;
@@ -91,12 +106,16 @@ export const authOptions: NextAuthOptions = {
     async session({ session, token }) {
       if (token && session.user) {
         session.user.id = token.id as string;
-        session.user.role = token.role as string;
+        session.user.role = (token.role as string) ?? 'CITIZEN';
+        session.user.name = token.name ?? session.user.name;
+        session.user.image = (token.picture as string | null | undefined) ?? null;
       }
       return session;
     },
   },
 };
+
+export const getSession = cache(() => getServerSession(authOptions));
 
 // Extend next-auth types
 declare module 'next-auth' {

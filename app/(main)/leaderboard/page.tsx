@@ -1,10 +1,9 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
-import { getServerSession } from 'next-auth';
 import { Trophy, Coins, User as UserIcon, Gift, MapPin } from 'lucide-react';
 
-import { authOptions } from '@/lib/auth';
+import { getSession } from '@/lib/auth';
 import { getLeaderboard, type LeaderboardRow } from '@/lib/profile-data';
 import { COIN_REWARDS } from '@/lib/coins';
 import { RoleBadge } from '@/components/RoleBadge';
@@ -12,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { cn } from '@/lib/utils';
 
 export const metadata: Metadata = {
-  title: 'Leaderboard — MyCity',
+  title: 'Leaderboard',
   description: 'Who is doing the most to get problems in the city fixed.',
 };
 
@@ -97,7 +96,7 @@ function Row({ row, isMe }: { row: LeaderboardRow; isMe: boolean }) {
 }
 
 export default async function LeaderboardPage() {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   const board = await getLeaderboard(session?.user.id);
 
   const meInList = board?.currentUser

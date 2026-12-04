@@ -11,17 +11,21 @@ export interface PublicStats {
   resolved: number;
   pending: number;
   inProgress: number;
+  citizens: number;
 }
 
 export async function getPublicStats(): Promise<PublicStats | null> {
   try {
-    const [total, resolved, pending, inProgress] = await Promise.all([
-      prisma.issue.count(),
-      prisma.issue.count({ where: { status: 'RESOLVED' } }),
-      prisma.issue.count({ where: { status: 'PENDING' } }),
-      prisma.issue.count({ where: { status: 'IN_PROGRESS' } }),
+    const [statusGroups, citizens] = await Promise.all([
+      prisma.issue.groupBy({ by: ['status'], _count: { _all: true } }),
+      prisma.user.count(),
     ]);
-    return { total, resolved, pending, inProgress };
+    const counts = Object.fromEntries(statusGroups.map((g) => [g.status, g._count._all]));
+    const resolved = counts.RESOLVED ?? 0;
+    const pending = counts.PENDING ?? 0;
+    const inProgress = counts.IN_PROGRESS ?? 0;
+    const total = statusGroups.reduce((sum, g) => sum + g._count._all, 0);
+    return { total, resolved, pending, inProgress, citizens };
   } catch {
     return null;
   }
@@ -29,50 +33,24 @@ export async function getPublicStats(): Promise<PublicStats | null> {
 
 export interface CitizenSummary {
   filed: number;
-  resolved: number;
-  awaitingVotes: number;
-  votesCast: number;
   badges: number;
-  reputation: number;
-  latest: {
-    id: string;
-    title: string;
-    status: string;
-    upvotes: number;
-  } | null;
+  coins: number;
 }
 
 export async function getCitizenSummary(userId: string): Promise<CitizenSummary | null> {
   try {
-    const [filed, resolved, awaitingVotes, votesCast, badges, user, latest] = await Promise.all([
-      prisma.issue.count({ where: { authorId: userId } }),
-      prisma.issue.count({ where: { authorId: userId, status: 'RESOLVED' } }),
-      prisma.issue.count({ where: { authorId: userId, status: 'PENDING' } }),
-      prisma.upvote.count({ where: { userId } }),
-      prisma.badge.count({ where: { userId } }),
-      prisma.user.findUnique({ where: { id: userId }, select: { reputationScore: true } }),
-      prisma.issue.findFirst({
-        where: { authorId: userId },
-        orderBy: { createdAt: 'desc' },
-        select: { id: true, title: true, status: true, _count: { select: { upvotes: true } } },
-      }),
-    ]);
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: {
+        coins: true,
+        _count: { select: { issues: true, badges: true } },
+      },
+    });
 
     return {
-      filed,
-      resolved,
-      awaitingVotes,
-      votesCast,
-      badges,
-      reputation: user?.reputationScore ?? 0,
-      latest: latest
-        ? {
-            id: latest.id,
-            title: latest.title,
-            status: latest.status,
-            upvotes: latest._count.upvotes,
-          }
-        : null,
+      filed: user?._count.issues ?? 0,
+      badges: user?._count.badges ?? 0,
+      coins: user?.coins ?? 0,
     };
   } catch {
     return null;
@@ -83,22 +61,16 @@ export interface AuthoritySummary {
   awaitingAction: number;
   inProgress: number;
   closed: number;
-  oldestWaiting: { id: string; title: string; createdAt: Date } | null;
 }
 
 export async function getAuthoritySummary(): Promise<AuthoritySummary | null> {
   try {
-    const [awaitingAction, inProgress, closed, oldestWaiting] = await Promise.all([
+    const [awaitingAction, inProgress, closed] = await Promise.all([
       prisma.issue.count({ where: { status: 'VALIDATED' } }),
       prisma.issue.count({ where: { status: 'IN_PROGRESS' } }),
       prisma.issue.count({ where: { status: 'RESOLVED' } }),
-      prisma.issue.findFirst({
-        where: { status: 'VALIDATED' },
-        orderBy: { createdAt: 'asc' },
-        select: { id: true, title: true, createdAt: true },
-      }),
     ]);
-    return { awaitingAction, inProgress, closed, oldestWaiting };
+    return { awaitingAction, inProgress, closed };
   } catch {
     return null;
   }
@@ -106,26 +78,16 @@ export async function getAuthoritySummary(): Promise<AuthoritySummary | null> {
 
 export interface AdminSummary {
   users: number;
-  citizens: number;
   authorities: number;
-  admins: number;
-  issues: number;
-  resolved: number;
-  unassigned: number;
 }
 
 export async function getAdminSummary(): Promise<AdminSummary | null> {
   try {
-    const [users, citizens, authorities, admins, issues, resolved, unassigned] = await Promise.all([
+    const [users, authorities] = await Promise.all([
       prisma.user.count(),
-      prisma.user.count({ where: { role: 'CITIZEN' } }),
       prisma.user.count({ where: { role: 'AUTHORITY' } }),
-      prisma.user.count({ where: { role: 'ADMIN' } }),
-      prisma.issue.count(),
-      prisma.issue.count({ where: { status: 'RESOLVED' } }),
-      prisma.issue.count({ where: { status: 'VALIDATED' } }),
     ]);
-    return { users, citizens, authorities, admins, issues, resolved, unassigned };
+    return { users, authorities };
   } catch {
     return null;
   }
@@ -172,6 +134,77 @@ export async function getIssueBreakdown(): Promise<IssueBreakdown | null> {
       total,
       byStatus: Object.fromEntries(statusGroups.map((g) => [g.status, g._count._all])),
       byCategory: Object.fromEntries(categoryGroups.map((g) => [g.category, g._count._all])),
+    };
+  } catch {
+    return null;
+  }
+}
+
+export interface FeedSidebarData {
+  needsVotes: {
+    id: string;
+    title: string;
+    category: string;
+    address: string;
+    upvotes: number;
+  }[];
+  topContributors: {
+    id: string;
+    name: string | null;
+    image: string | null;
+    coins: number;
+    reports: number;
+  }[];
+  categoryCounts: Record<string, number>;
+}
+
+/** Lightweight sidebar widgets for the signed-in community feed. */
+export async function getFeedSidebarData(): Promise<FeedSidebarData | null> {
+  try {
+    const [pendingIssues, topUsers, categoryGroups] = await Promise.all([
+      prisma.issue.findMany({
+        where: { status: 'PENDING' },
+        orderBy: [{ upvotes: { _count: 'desc' } }, { createdAt: 'desc' }],
+        take: 3,
+        select: {
+          id: true,
+          title: true,
+          category: true,
+          address: true,
+          _count: { select: { upvotes: true } },
+        },
+      }),
+      prisma.user.findMany({
+        where: { coins: { gt: 0 } },
+        orderBy: [{ coins: 'desc' }, { createdAt: 'asc' }],
+        take: 3,
+        select: {
+          id: true,
+          name: true,
+          image: true,
+          coins: true,
+          _count: { select: { issues: true } },
+        },
+      }),
+      prisma.issue.groupBy({ by: ['category'], _count: { _all: true } }),
+    ]);
+
+    return {
+      needsVotes: pendingIssues.map((i) => ({
+        id: i.id,
+        title: i.title,
+        category: i.category,
+        address: i.address,
+        upvotes: i._count.upvotes,
+      })),
+      topContributors: topUsers.map((u) => ({
+        id: u.id,
+        name: u.name,
+        image: u.image,
+        coins: u.coins,
+        reports: u._count.issues,
+      })),
+      categoryCounts: Object.fromEntries(categoryGroups.map((g) => [g.category, g._count._all])),
     };
   } catch {
     return null;

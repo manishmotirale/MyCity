@@ -16,7 +16,6 @@ export interface ProfileData {
   stats: {
     filed: number;
     resolved: number;
-    inProgress: number;
     votesCast: number;
     votesReceived: number;
   };
@@ -31,7 +30,7 @@ export interface ProfileData {
 
 export async function getProfile(userId: string): Promise<ProfileData | null> {
   try {
-    const [user, resolved, inProgress, votesCast, votesReceived, recentIssues] = await Promise.all([
+    const [user, resolved, votesCast, votesReceived, recentIssues] = await Promise.all([
       prisma.user.findUnique({
         where: { id: userId },
         select: {
@@ -51,7 +50,6 @@ export async function getProfile(userId: string): Promise<ProfileData | null> {
         },
       }),
       prisma.issue.count({ where: { authorId: userId, status: 'RESOLVED' } }),
-      prisma.issue.count({ where: { authorId: userId, status: 'IN_PROGRESS' } }),
       prisma.upvote.count({ where: { userId } }),
       prisma.upvote.count({ where: { issue: { authorId: userId } } }),
       prisma.issue.findMany({
@@ -75,7 +73,6 @@ export async function getProfile(userId: string): Promise<ProfileData | null> {
       stats: {
         filed: user._count.issues,
         resolved,
-        inProgress,
         votesCast,
         votesReceived,
       },

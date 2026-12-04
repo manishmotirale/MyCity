@@ -11,9 +11,17 @@ interface UpvoteButtonProps {
   issueId: string;
   initialCount: number;
   initiallyVoted: boolean;
+  isOwnIssue?: boolean;
+  compact?: boolean;
 }
 
-export function UpvoteButton({ issueId, initialCount, initiallyVoted }: UpvoteButtonProps) {
+export function UpvoteButton({
+  issueId,
+  initialCount,
+  initiallyVoted,
+  isOwnIssue = false,
+  compact = false,
+}: UpvoteButtonProps) {
   const { data: session } = useSession();
   const router = useRouter();
   const [count, setCount] = useState(initialCount);
@@ -25,11 +33,11 @@ export function UpvoteButton({ issueId, initialCount, initiallyVoted }: UpvoteBu
     e.stopPropagation();
 
     if (!session) {
-      router.push('/login');
+      router.push(`/login?callbackUrl=${encodeURIComponent(`/issue/${issueId}`)}`);
       return;
     }
 
-    if (voted || loading) return;
+    if (isOwnIssue || voted || loading) return;
 
     setLoading(true);
     // Optimistic UI
@@ -68,26 +76,40 @@ export function UpvoteButton({ issueId, initialCount, initiallyVoted }: UpvoteBu
 
   return (
     <button
+      type="button"
       onClick={handleUpvote}
-      disabled={voted || loading || !session}
+      disabled={voted || loading || isOwnIssue}
       id={`upvote-btn-${issueId}`}
       className={cn(
-        'flex items-center gap-2 px-5 py-2.5 rounded-xl text-sm font-semibold border transition-all duration-200 active:scale-95',
+        'flex items-center font-semibold border transition-all duration-200 active:scale-95',
+        compact ? 'gap-1.5 px-3 py-1.5 rounded-lg text-xs' : 'gap-2 px-5 py-2.5 rounded-xl text-sm',
         voted
           ? 'bg-sky-500/15 text-sky-700 border-sky-500/30 dark:bg-sky-500/20 dark:text-sky-300 cursor-default'
+          : isOwnIssue
+          ? 'bg-foreground/5 text-muted-foreground border-foreground/10 cursor-not-allowed opacity-70'
           : !session
-          ? 'bg-foreground/5 text-muted-foreground border-foreground/10 cursor-pointer hover:bg-foreground/10'
+          ? 'bg-foreground/5 text-muted-foreground border-foreground/10 cursor-pointer hover:bg-foreground/10 hover:text-foreground'
           : 'bg-foreground/5 text-foreground border-foreground/10 hover:bg-sky-500/15 hover:text-primary hover:border-sky-500/30 cursor-pointer'
       )}
-      title={!session ? 'Sign in to upvote' : voted ? 'Already upvoted' : 'Upvote this issue'}
+      title={
+        isOwnIssue
+          ? 'You cannot upvote your own report'
+          : !session
+          ? 'Sign in to upvote'
+          : voted
+          ? 'Already upvoted'
+          : 'Upvote this issue'
+      }
     >
       {loading ? (
         <Loader2 className="w-4 h-4 animate-spin" />
       ) : (
         <ChevronUp className={cn('w-4 h-4 transition-transform', voted && 'text-primary')} />
       )}
-      <span>{count}</span>
-      <span className="hidden sm:inline text-xs opacity-70">{voted ? 'Upvoted' : 'Upvote'}</span>
+      <span className="tabular-nums">{count}</span>
+      <span className="hidden sm:inline text-xs opacity-75">
+        {isOwnIssue ? 'Your report' : voted ? 'Upvoted' : 'Upvote'}
+      </span>
     </button>
   );
 }

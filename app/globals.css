@@ -209,6 +209,14 @@
   background: hsl(var(--primary) / 0.6);
 }
 
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 /* ─── Animations ─────────────────────────────────────────────────────────────── */
 @keyframes shimmer {
   0% { background-position: -200% 0; }
@@ -360,7 +368,6 @@
 
 .animate-ripple { animation: ripple 2.4s cubic-bezier(0.22, 0.61, 0.36, 1) infinite; }
 .animate-orbit { animation: orbit 2.6s linear infinite; }
-.animate-orbit-reverse { animation: orbit 2.6s linear infinite reverse; }
 .animate-sweep { animation: sweep 1.5s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
 .animate-hop { animation: hop 1.3s ease-in-out infinite; }
 .animate-drift { animation: drift 5s ease-in-out infinite; }
@@ -384,7 +391,6 @@
 
   .animate-ripple,
   .animate-orbit,
-  .animate-orbit-reverse,
   .animate-sweep,
   .animate-hop,
   .animate-drift,

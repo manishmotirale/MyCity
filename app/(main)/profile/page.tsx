@@ -2,7 +2,6 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import { redirect } from 'next/navigation';
-import { getServerSession } from 'next-auth';
 import { formatDistanceToNow } from 'date-fns';
 import {
   User as UserIcon,
@@ -16,11 +15,11 @@ import {
   Trophy,
 } from 'lucide-react';
 
-import { authOptions } from '@/lib/auth';
+import { getSession } from '@/lib/auth';
 import { getProfile } from '@/lib/profile-data';
 import { getCoinSummary } from '@/lib/coins';
 import { STATUS_META } from '@/lib/constants';
-import { Badge } from '@/components/ui/badge';
+import { Badge, type BadgeProps } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { RoleBadge } from '@/components/RoleBadge';
 import { BadgeDisplay } from '@/components/BadgeDisplay';
@@ -28,12 +27,12 @@ import { ProfileForm } from '@/components/profile/ProfileForm';
 import { CoinWallet } from '@/components/profile/CoinWallet';
 
 export const metadata: Metadata = {
-  title: 'Your profile — MyCity',
+  title: 'Your profile',
   description: 'Edit your details and see your badges, coins and reporting history.',
 };
 
 export default async function ProfilePage() {
-  const session = await getServerSession(authOptions);
+  const session = await getSession();
   if (!session) redirect('/login');
 
   const [profile, coins] = await Promise.all([
@@ -188,7 +187,10 @@ export default async function ProfilePage() {
                       {formatDistanceToNow(new Date(issue.createdAt), { addSuffix: true })}
                     </p>
                   </div>
-                  <Badge variant={issue.status.toLowerCase() as never} className="flex-shrink-0">
+                  <Badge
+                    variant={issue.status.toLowerCase() as BadgeProps['variant']}
+                    className="flex-shrink-0"
+                  >
                     {STATUS_META[issue.status as keyof typeof STATUS_META]?.label}
                   </Badge>
                 </Link>

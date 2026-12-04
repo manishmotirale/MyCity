@@ -2,9 +2,10 @@
 
 import { useState } from 'react';
 import Image from 'next/image';
-import { MapPin, Clock, ChevronUp, Wrench, CheckCircle2, Loader2, Upload } from 'lucide-react';
+import Link from 'next/link';
+import { MapPin, Clock, ChevronUp, Wrench, CheckCircle2, Loader2, Upload, ExternalLink } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
+import { Badge, type BadgeProps } from '@/components/ui/badge';
 import {
   Dialog,
   DialogContent,
@@ -98,6 +99,7 @@ export function AuthorityCard({ issue, onUpdate }: AuthorityCardProps) {
       });
     } finally {
       setUploading(false);
+      e.target.value = '';
     }
   }
 
@@ -105,15 +107,33 @@ export function AuthorityCard({ issue, onUpdate }: AuthorityCardProps) {
     <>
       <div className="glass-card p-5 flex gap-4">
         {/* Thumbnail */}
-        <div className="relative w-24 h-24 flex-shrink-0 rounded-xl overflow-hidden">
-          <Image src={issue.photoUrl} alt={issue.title} fill className="object-cover" sizes="96px" />
-        </div>
+        <Link
+          href={`/issue/${issue.id}`}
+          className="relative w-24 h-24 flex-shrink-0 rounded-xl overflow-hidden group"
+        >
+          <Image
+            src={issue.photoUrl}
+            alt={issue.title}
+            fill
+            className="object-cover transition-transform duration-300 group-hover:scale-105"
+            sizes="96px"
+          />
+        </Link>
 
         {/* Content */}
         <div className="flex-1 min-w-0">
           <div className="flex items-start justify-between gap-2 mb-2">
-            <h3 className="font-semibold text-sm line-clamp-1">{issue.title}</h3>
-            <Badge variant={issue.status.toLowerCase() as any} className="flex-shrink-0 text-xs">
+            <Link
+              href={`/issue/${issue.id}`}
+              className="font-semibold text-sm line-clamp-1 hover:text-primary transition-colors inline-flex items-center gap-1.5 min-w-0"
+            >
+              <span className="truncate">{issue.title}</span>
+              <ExternalLink className="w-3 h-3 flex-shrink-0 opacity-60" />
+            </Link>
+            <Badge
+              variant={issue.status.toLowerCase() as BadgeProps['variant']}
+              className="flex-shrink-0 text-xs"
+            >
               {statusMeta?.label}
             </Badge>
           </div>
@@ -159,7 +179,13 @@ export function AuthorityCard({ issue, onUpdate }: AuthorityCardProps) {
       </div>
 
       {/* Resolve dialog */}
-      <Dialog open={resolveOpen} onOpenChange={setResolveOpen}>
+      <Dialog
+        open={resolveOpen}
+        onOpenChange={(open) => {
+          setResolveOpen(open);
+          if (!open) setProofUrl('');
+        }}
+      >
         <DialogContent>
           <DialogHeader>
             <DialogTitle>Photo of the completed work</DialogTitle>
@@ -181,8 +207,8 @@ export function AuthorityCard({ issue, onUpdate }: AuthorityCardProps) {
                 <Loader2 className="w-8 h-8 mx-auto text-primary animate-spin" />
               ) : proofUrl ? (
                 <div className="space-y-2">
-                  <CheckCircle2 className="w-8 h-8 mx-auto text-emerald-400" />
-                  <p className="text-xs text-emerald-400">Photo attached</p>
+                  <CheckCircle2 className="w-8 h-8 mx-auto text-emerald-600 dark:text-emerald-400" />
+                  <p className="text-xs text-emerald-600 dark:text-emerald-400">Photo attached (click to replace)</p>
                 </div>
               ) : (
                 <div className="space-y-2">
