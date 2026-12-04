@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import dynamic from 'next/dynamic';
 import { MapPin, Locate, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { MAP_DEFAULT_CENTER } from '@/lib/constants';
+import { toast } from '@/hooks/use-toast';
 
 // Leaflet touches `window` at import time, so the map itself must never render on
 // the server. Declared at module scope so the component identity stays stable.
@@ -42,25 +43,50 @@ export function MapPicker({ onLocationSelect, initialLat, initialLng }: MapPicke
     initialLat != null && initialLng != null ? { lat: initialLat, lng: initialLng } : null
   );
   const [locating, setLocating] = useState(false);
+  const [geocoding, setGeocoding] = useState(false);
+  // Guards against an older slow Nominatim response overwriting a newer click.
+  const geocodeRequestRef = useRef(0);
 
   const handleMapClick = useCallback(
     async (lat: number, lng: number) => {
+      const requestId = ++geocodeRequestRef.current;
       setMarker({ lat, lng });
+      setGeocoding(true);
       const address = await reverseGeocode(lat, lng);
+      if (requestId !== geocodeRequestRef.current) return;
+      setGeocoding(false);
       onLocationSelect(lat, lng, address);
     },
     [onLocationSelect]
   );
 
   const handleGeolocate = useCallback(() => {
-    if (!navigator.geolocation) return;
+    if (!navigator.geolocation) {
+      toast({
+        title: 'Location unavailable',
+        description: 'Your browser does not support GPS location. Tap the map instead.',
+        variant: 'destructive',
+      });
+      return;
+    }
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       async ({ coords }) => {
         await handleMapClick(coords.latitude, coords.longitude);
         setLocating(false);
       },
-      () => setLocating(false)
+      (err) => {
+        setLocating(false);
+        toast({
+          title: 'Could not get your location',
+          description:
+            err.code === err.PERMISSION_DENIED
+              ? 'Location access was blocked. Allow it in your browser or tap the map.'
+              : 'Unable to determine your position. Tap the map to drop a pin manually.',
+          variant: 'destructive',
+        });
+      },
+      { enableHighAccuracy: true, timeout: 10000 }
     );
   }, [handleMapClick]);
 
@@ -113,9 +139,18 @@ export function MapPicker({ onLocationSelect, initialLat, initialLng }: MapPicke
       {/* Pinned coord display */}
       {marker && (
         <div className="absolute top-3 right-3 z-[1000]">
-          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-card/90 backdrop-blur-sm border border-foreground/10 text-xs text-primary">
-            <MapPin className="w-3 h-3" />
-            {marker.lat.toFixed(4)}°, {marker.lng.toFixed(4)}°
+          <div className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-card/90 backdrop-blur-sm border border-foreground/10 text-xs text-primary font-mono">
+            {geocoding ? (
+              <>
+                <Loader2 className="w-3 h-3 animate-spin" />
+                <span className="font-sans">Looking up address...</span>
+              </>
+            ) : (
+              <>
+                <MapPin className="w-3 h-3" />
+                {marker.lat.toFixed(4)}°, {marker.lng.toFixed(4)}°
+              </>
+            )}
           </div>
         </div>
       )}

@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import { Inter, Outfit } from 'next/font/google';
+import { Inter, Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { Providers } from '@/components/Providers';
 
@@ -11,19 +11,35 @@ const inter = Inter({
   variable: '--font-sans',
 });
 
-// Outfit is geometric and wide at heavy weights, which gives the MyCity wordmark
-// more presence than Space Grotesk did.
-const outfit = Outfit({
+// Plus Jakarta Sans gives geometric clarity with strong legibility at both
+// hero headline sizes and compact UI section headings.
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
   display: 'swap',
   weight: ['500', '600', '700', '800'],
   variable: '--font-display',
 });
 
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  display: 'swap',
+  weight: ['400', '500'],
+  variable: '--font-mono',
+});
+
 const description =
   'Report potholes, uncollected garbage, dead streetlights and water leaks in your area. Issues with enough neighbourhood votes get passed to the local authority, and you can follow each one until it is fixed.';
 
+const metadataBase = (() => {
+  try {
+    return new URL(process.env.NEXTAUTH_URL || 'http://localhost:3001');
+  } catch {
+    return new URL('http://localhost:3001');
+  }
+})();
+
 export const metadata: Metadata = {
+  metadataBase,
   title: { default: 'MyCity', template: '%s | MyCity' },
   description,
   keywords: ['civic issues', 'pothole reporting', 'municipal complaints', 'local government'],
@@ -60,7 +76,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       lang="en"
       suppressHydrationWarning
       data-scroll-behavior="smooth"
-      className={`${inter.variable} ${outfit.variable}`}
+      className={`${inter.variable} ${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
     >
       <body className="antialiased">
         <Providers>{children}</Providers>

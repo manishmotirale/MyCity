@@ -1,35 +1,40 @@
 import { Suspense } from 'react';
 import Link from 'next/link';
-import { getServerSession } from 'next-auth';
 import { IssueCategory, IssueStatus } from '@prisma/client';
-import { Plus, LayoutGrid } from 'lucide-react';
+import { Plus, LayoutList } from 'lucide-react';
 
 import { prisma } from '@/lib/prisma';
-import { authOptions } from '@/lib/auth';
-import { IssueCard } from '@/components/IssueCard';
+import { getSession } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
 import { LandingHero } from '@/components/home/LandingHero';
-import { CitizenPanel } from '@/components/home/CitizenPanel';
-import { AuthorityPanel } from '@/components/home/AuthorityPanel';
-import { AdminPanel } from '@/components/home/AdminPanel';
+import { FeedComposer } from '@/components/home/FeedComposer';
 import { FeedFilters, type FeedQuery } from '@/components/home/FeedFilters';
+import { FeedPostCard } from '@/components/home/FeedPostCard';
+import { FeedSidebar } from '@/components/home/FeedSidebar';
+import { IssueMapView } from '@/components/home/IssueMapView';
 import {
   getAdminSummary,
   getAuthoritySummary,
-  getAverageResolutionDays,
   getCitizenSummary,
+  getFeedSidebarData,
   getPublicStats,
 } from '@/lib/home-data';
 
 // Next 16 delivers searchParams as a Promise.
 interface PageProps {
-  searchParams: Promise<{ sort?: string; status?: string; category?: string }>;
+  searchParams: Promise<{
+    sort?: string;
+    status?: string;
+    category?: string;
+    q?: string;
+    view?: string;
+  }>;
 }
 
 const STATUSES = Object.values(IssueStatus);
 const CATEGORIES = Object.values(IssueCategory);
 
-async function IssueGrid({ query, userId }: { query: FeedQuery; userId?: string }) {
+async function IssueFeedContent({ query, userId }: { query: FeedQuery; userId: string }) {
   let issues: Awaited<ReturnType<typeof loadIssues>> = [];
   try {
     issues = await loadIssues(query);
@@ -38,18 +43,18 @@ async function IssueGrid({ query, userId }: { query: FeedQuery; userId?: string 
   }
 
   if (issues.length === 0) {
-    const filtered = Boolean(query.status || query.category);
+    const filtered = Boolean(query.status || query.category || query.q);
     return (
-      <div className="col-span-full flex flex-col items-center gap-4 py-20">
+      <div className="glass-card flex flex-col items-center gap-4 py-16 px-6 text-center">
         <div className="w-16 h-16 rounded-2xl bg-muted flex items-center justify-center">
-          <LayoutGrid className="w-8 h-8 text-muted-foreground" />
+          <LayoutList className="w-8 h-8 text-muted-foreground" />
         </div>
-        <div className="text-center">
-          <p className="text-lg font-semibold text-foreground">Nothing here yet</p>
+        <div>
+          <p className="text-lg font-semibold text-foreground">No matching reports</p>
           <p className="text-muted-foreground text-sm mt-1">
             {filtered
-              ? 'No reports match these filters. Try widening them.'
-              : 'No reports have been filed yet.'}
+              ? 'Try widening your filters or clearing the search term.'
+              : 'No reports have been filed yet. Be the first to report an issue.'}
           </p>
         </div>
         <Link href="/report">
@@ -62,20 +67,58 @@ async function IssueGrid({ query, userId }: { query: FeedQuery; userId?: string 
     );
   }
 
+  if (query.view === 'map') {
+    return (
+      <IssueMapView
+        issues={issues.map((i) => ({
+          id: i.id,
+          title: i.title,
+          category: i.category,
+          status: i.status,
+          address: i.address,
+          locationLat: i.locationLat,
+          locationLng: i.locationLng,
+          upvotes: i._count.upvotes,
+        }))}
+      />
+    );
+  }
+
   return (
-    <>
-      {issues.map((issue) => (
-        <IssueCard key={issue.id} issue={issue} currentUserId={userId} />
-      ))}
-    </>
+    <div className="space-y-4">
+      <div className="flex items-center justify-between px-1">
+        <p className="text-xs text-muted-foreground">
+          Showing <span className="font-semibold text-foreground tabular-nums">{issues.length}</span>{' '}
+          report{issues.length === 1 ? '' : 's'}
+          {query.q ? ` matching "${query.q}"` : ''}
+        </p>
+      </div>
+
+      <div className="space-y-4">
+        {issues.map((issue) => (
+          <FeedPostCard key={issue.id} issue={issue} currentUserId={userId} />
+        ))}
+      </div>
+    </div>
   );
 }
 
 function loadIssues(query: FeedQuery) {
+  const search = query.q?.trim();
+
   return prisma.issue.findMany({
     where: {
       ...(query.status ? { status: query.status as IssueStatus } : {}),
       ...(query.category ? { category: query.category as IssueCategory } : {}),
+      ...(search
+        ? {
+            OR: [
+              { title: { contains: search, mode: 'insensitive' } },
+              { description: { contains: search, mode: 'insensitive' } },
+              { address: { contains: search, mode: 'insensitive' } },
+            ],
+          }
+        : {}),
     },
     include: {
       author: { select: { name: true, image: true, role: true } },
@@ -89,32 +132,53 @@ function loadIssues(query: FeedQuery) {
 }
 
 export default async function HomePage({ searchParams }: PageProps) {
-  const [session, params] = await Promise.all([
-    getServerSession(authOptions),
-    searchParams,
-  ]);
-  const role = session?.user.role;
+  const [session, params] = await Promise.all([getSession(), searchParams]);
+
+  const stats = await getPublicStats();
+
+  // Signed-out visitors see ONLY the full MyCity product introduction & homepage —
+  // no live user reports or feed until they sign in.
+  if (!session) {
+    return (
+      <div className="space-y-8">
+        {stats === null && (
+          <div className="flex items-start gap-3 px-5 py-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300">
+            <span className="text-xl mt-0.5">⚙️</span>
+            <div>
+              <p className="font-semibold text-sm">Database not reachable</p>
+              <p className="text-xs opacity-80 mt-0.5">
+                Check <code className="bg-amber-500/20 px-1 rounded">DATABASE_URL</code> in{' '}
+                <code className="bg-amber-500/20 px-1 rounded">.env</code> and confirm your Neon
+                project isn&apos;t suspended, then restart the server.
+              </p>
+            </div>
+          </div>
+        )}
+        <LandingHero stats={stats} />
+      </div>
+    );
+  }
+
+  const role = session.user.role;
 
   // Ignore unknown values from hand-edited URLs rather than passing them to Prisma.
   const query: FeedQuery = {
     sort: params.sort === 'most_upvoted' ? 'most_upvoted' : 'newest',
     status: STATUSES.includes(params.status as IssueStatus) ? params.status : undefined,
     category: CATEGORIES.includes(params.category as IssueCategory) ? params.category : undefined,
+    q: params.q?.trim() || undefined,
+    view: params.view === 'map' ? 'map' : 'grid',
   };
 
-  const stats = await getPublicStats();
-
-  const [citizen, authority, admin, averageResolutionDays] = await Promise.all([
-    role === 'CITIZEN' && session ? getCitizenSummary(session.user.id) : null,
-    role === 'AUTHORITY' || role === 'ADMIN' ? getAuthoritySummary() : null,
+  const [citizen, authority, admin, sidebarData] = await Promise.all([
+    role === 'CITIZEN' ? getCitizenSummary(session.user.id) : null,
+    role === 'AUTHORITY' ? getAuthoritySummary() : null,
     role === 'ADMIN' ? getAdminSummary() : null,
-    role === 'AUTHORITY' || role === 'ADMIN' ? getAverageResolutionDays() : null,
+    getFeedSidebarData(),
   ]);
 
-  const displayName = session?.user.name ?? 'there';
-
   return (
-    <div className="space-y-10">
+    <div className="space-y-6">
       {stats === null && (
         <div className="flex items-start gap-3 px-5 py-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 text-amber-800 dark:text-amber-300">
           <span className="text-xl mt-0.5">⚙️</span>
@@ -129,49 +193,42 @@ export default async function HomePage({ searchParams }: PageProps) {
         </div>
       )}
 
-      {/* Signed out gets the pitch; each role gets its own summary. */}
-      {!session && <LandingHero stats={stats} />}
-      {session && role === 'CITIZEN' && <CitizenPanel name={displayName} summary={citizen} />}
-      {session && role === 'AUTHORITY' && (
-        <AuthorityPanel
-          name={displayName}
-          summary={authority}
-          averageResolutionDays={averageResolutionDays}
-        />
-      )}
-      {session && role === 'ADMIN' && (
-        <AdminPanel
-          name={displayName}
-          summary={admin}
-          averageResolutionDays={averageResolutionDays}
-        />
-      )}
+      {/* ─── Modern 2-Column Civic Social Stream ────────────────────────── */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-start">
+        {/* Main Feed Stream (LEFT 8 cols) */}
+        <section id="feed" className="lg:col-span-8 space-y-5 scroll-mt-20 min-w-0">
+          {/* Quick Report Composer */}
+          <FeedComposer user={session.user} />
 
-      <section id="feed" className="scroll-mt-20">
-        <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 mb-6">
-          <div>
-            <h2 className="text-xl font-semibold">
-              {session ? 'Reports from your area' : 'Recent reports'}
-            </h2>
-            <p className="text-sm text-muted-foreground mt-1">
-              {role === 'AUTHORITY' || role === 'ADMIN'
-                ? 'Everything on the platform, including reports still gathering votes.'
-                : 'Back the ones that affect you. One vote per person.'}
-            </p>
-          </div>
-          <FeedFilters query={query} />
-        </div>
+          {/* Clean Compact Feed Toolbar + Horizontal Category Rail */}
+          <FeedFilters query={query} categoryCounts={sidebarData?.categoryCounts} />
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          {/* Feed Stream or Interactive Map View */}
           <Suspense
-            fallback={Array.from({ length: 6 }).map((_, i) => (
-              <div key={i} className="glass-card h-72 skeleton rounded-2xl" />
-            ))}
+            fallback={
+              <div className="space-y-4">
+                {Array.from({ length: 3 }).map((_, i) => (
+                  <div key={i} className="glass-card h-64 skeleton rounded-2xl" />
+                ))}
+              </div>
+            }
           >
-            <IssueGrid query={query} userId={session?.user.id} />
+            <IssueFeedContent query={query} userId={session.user.id} />
           </Suspense>
+        </section>
+
+        {/* Right Sticky Civic Sidebar (RIGHT 4 cols) */}
+        <div className="lg:col-span-4">
+          <FeedSidebar
+            user={session.user}
+            stats={stats}
+            citizen={citizen}
+            authority={authority}
+            admin={admin}
+            sidebarData={sidebarData}
+          />
         </div>
-      </section>
+      </div>
     </div>
   );
 }

@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { LogoMark } from '@/components/Logo';
 
 export const metadata: Metadata = {
-  title: 'Page not found — MyCity',
+  title: 'Page not found',
 };
 
 // Decorative pins scattered behind the card, each drifting on its own delay.

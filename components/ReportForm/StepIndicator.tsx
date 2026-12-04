@@ -31,7 +31,11 @@ export function StepIndicator({ currentStep, steps }: StepIndicatorProps) {
               <span
                 className={cn(
                   'text-xs font-medium hidden sm:block',
-                  isActive ? 'text-primary' : isCompleted ? 'text-emerald-400' : 'text-muted-foreground'
+                  isActive
+                    ? 'text-primary'
+                    : isCompleted
+                    ? 'text-emerald-600 dark:text-emerald-400'
+                    : 'text-muted-foreground'
                 )}
               >
                 {step}

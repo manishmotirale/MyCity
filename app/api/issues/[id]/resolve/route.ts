@@ -5,6 +5,7 @@ import { authOptions } from '@/lib/auth';
 import { prisma } from '@/lib/prisma';
 import { checkAndAwardBadges } from '@/lib/badges';
 import { awardCoins } from '@/lib/coins';
+import { ResolveIssueSchema } from '@/lib/validations';
 
 /**
  * PATCH /api/issues/[id]/resolve — authority moves an issue forward.
@@ -24,18 +25,11 @@ export async function PATCH(req: NextRequest, { params }: { params: Promise<{ id
 
   try {
     const body = await req.json();
-    const { action, proofPhotoUrl } = body;
-
-    if (action !== 'start' && action !== 'resolve') {
-      return NextResponse.json({ error: 'Invalid action' }, { status: 400 });
+    const parsed = ResolveIssueSchema.safeParse(body);
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.errors[0].message }, { status: 400 });
     }
-
-    if (action === 'resolve' && !proofPhotoUrl) {
-      return NextResponse.json(
-        { error: 'A photo of the completed work is required before closing a report.' },
-        { status: 400 }
-      );
-    }
+    const { action, proofPhotoUrl } = parsed.data;
 
     const from = action === 'start' ? 'VALIDATED' : 'IN_PROGRESS';
     const to = action === 'start' ? 'IN_PROGRESS' : 'RESOLVED';

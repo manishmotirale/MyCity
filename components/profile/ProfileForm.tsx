@@ -53,6 +53,7 @@ export function ProfileForm({ initial }: ProfileFormProps) {
       });
     } finally {
       setUploading(false);
+      e.target.value = '';
     }
   }
 
@@ -110,13 +111,27 @@ export function ProfileForm({ initial }: ProfileFormProps) {
         </div>
 
         <div>
-          <label
-            htmlFor="avatar-input"
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-border text-sm font-medium cursor-pointer hover:bg-foreground/5 transition-colors"
-          >
-            <Camera className="w-4 h-4" />
-            {form.image ? 'Change photo' : 'Add a photo'}
-          </label>
+          <div className="flex flex-wrap items-center gap-2">
+            <label
+              htmlFor="avatar-input"
+              className="inline-flex items-center gap-2 px-4 py-2 rounded-xl border border-border text-sm font-medium cursor-pointer hover:bg-foreground/5 transition-colors"
+            >
+              <Camera className="w-4 h-4" />
+              {form.image ? 'Change photo' : 'Add a photo'}
+            </label>
+            {form.image && (
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => set('image', '')}
+                disabled={uploading}
+                className="text-muted-foreground hover:text-destructive"
+              >
+                Remove
+              </Button>
+            )}
+          </div>
           <input
             id="avatar-input"
             type="file"

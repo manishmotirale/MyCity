@@ -15,6 +15,9 @@ import {
   Trophy,
   Menu,
   X,
+  Home,
+  Compass,
+  Layers,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
@@ -33,16 +36,43 @@ interface NavItem {
   activeClass: string;
 }
 
-const NAV_ITEMS: NavItem[] = [
+const PUBLIC_NAV_ITEMS: NavItem[] = [
   {
     href: '/',
-    label: 'Reports',
+    label: 'Home',
+    icon: Home,
+    activeClass: 'bg-sky-500/15 text-primary border border-sky-500/20',
+  },
+  {
+    href: '/#how-it-works',
+    label: 'How it works',
+    icon: Compass,
+    activeClass: 'bg-sky-500/15 text-primary border border-sky-500/20',
+  },
+  {
+    href: '/#features',
+    label: 'Features',
+    icon: Layers,
+    activeClass: 'bg-sky-500/15 text-primary border border-sky-500/20',
+  },
+  {
+    href: '/leaderboard',
+    label: 'Leaderboard',
+    icon: Trophy,
+    activeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20',
+  },
+];
+
+const AUTH_NAV_ITEMS: NavItem[] = [
+  {
+    href: '/',
+    label: 'Feed',
     icon: MapPin,
     activeClass: 'bg-sky-500/15 text-primary border border-sky-500/20',
   },
   {
     href: '/dashboard',
-    label: 'Your reports',
+    label: 'Dashboard',
     icon: LayoutDashboard,
     roles: ['CITIZEN', 'AUTHORITY', 'ADMIN'],
     activeClass: 'bg-sky-500/15 text-primary border border-sky-500/20',
@@ -58,14 +88,14 @@ const NAV_ITEMS: NavItem[] = [
     label: 'Queue',
     icon: ShieldCheck,
     roles: ['AUTHORITY', 'ADMIN'],
-    activeClass: 'bg-amber-500/15 text-amber-400 border border-amber-500/20',
+    activeClass: 'bg-amber-500/15 text-amber-600 dark:text-amber-400 border border-amber-500/20',
   },
   {
     href: '/admin',
     label: 'Admin',
     icon: Shield,
     roles: ['ADMIN'],
-    activeClass: 'bg-purple-500/15 text-purple-400 border border-purple-500/20',
+    activeClass: 'bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/20',
   },
 ];
 
@@ -87,42 +117,44 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
   const [menuOpen, setMenuOpen] = useState(false);
 
   const role = user?.role;
-  const visibleItems = NAV_ITEMS.filter((item) => !item.roles || (role && item.roles.includes(role)));
+  const visibleItems = user
+    ? AUTH_NAV_ITEMS.filter((item) => !item.roles || (role && item.roles.includes(role)))
+    : PUBLIC_NAV_ITEMS;
 
   return (
-    <header className="sticky top-0 z-40 w-full border-b border-foreground/5 glass">
+    <header className="sticky top-0 z-40 w-full border-b border-border/60 bg-background/85 backdrop-blur-xl supports-[backdrop-filter]:bg-background/75">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
+        <div className="flex h-16 items-center justify-between gap-4">
           {/* Logo */}
           <Link
             href="/"
-            className="group transition-transform hover:scale-[1.03]"
+            className="group flex-shrink-0 transition-transform hover:scale-[1.03]"
             aria-label="MyCity home"
           >
             <Logo size={32} priority />
           </Link>
 
           {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-1">
+          <nav className="hidden lg:flex items-center gap-1">
             {visibleItems.map(({ href, label, icon: Icon, activeClass }) => (
               <Link
                 key={href}
                 href={href}
                 className={cn(
-                  'flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200',
+                  'flex items-center gap-2 px-3.5 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-200',
                   pathname === href
                     ? activeClass
                     : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5'
                 )}
               >
-                <Icon className="w-4 h-4" />
+                <Icon className="w-4 h-4 flex-shrink-0" />
                 {label}
               </Link>
             ))}
           </nav>
 
           {/* Desktop actions */}
-          <div className="hidden md:flex items-center gap-3">
+          <div className="hidden lg:flex items-center gap-3 flex-shrink-0">
             <ThemeToggle />
             {user ? (
               <>
@@ -141,7 +173,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
                     id="nav-profile-link"
                   >
                     <Avatar className="h-8 w-8">
-                      <AvatarImage src={user.image ?? ''} alt={user.name ?? ''} />
+                      <AvatarImage src={user.image ?? undefined} alt={user.name ?? ''} />
                       <AvatarFallback className="text-xs">
                         {user.name?.slice(0, 2).toUpperCase() ?? 'U'}
                       </AvatarFallback>
@@ -176,7 +208,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
           </div>
 
           {/* Mobile toggle */}
-          <div className="md:hidden flex items-center gap-2">
+          <div className="lg:hidden flex items-center gap-2">
             <ThemeToggle />
             <button
               className="text-muted-foreground hover:text-foreground p-2"
@@ -193,7 +225,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
 
       {/* Mobile menu */}
       {menuOpen && (
-        <div className="md:hidden border-t border-foreground/5 glass-card rounded-none p-4 space-y-2">
+        <div className="lg:hidden border-t border-border/60 bg-background/95 backdrop-blur-xl p-4 space-y-2 shadow-lg">
           {user && (
             <Link
               href="/profile"
@@ -201,7 +233,7 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
               className="flex items-center gap-2 px-4 pb-3 mb-1 border-b border-foreground/5"
             >
               <Avatar className="h-8 w-8">
-                <AvatarImage src={user.image ?? ''} alt={user.name ?? ''} />
+                <AvatarImage src={user.image ?? undefined} alt={user.name ?? ''} />
                 <AvatarFallback className="text-xs">
                   {user.name?.slice(0, 2).toUpperCase() ?? 'U'}
                 </AvatarFallback>
@@ -214,12 +246,17 @@ export function Navbar({ user }: { user: NavbarUser | null }) {
             </Link>
           )}
 
-          {visibleItems.map(({ href, label, icon: Icon }) => (
+          {visibleItems.map(({ href, label, icon: Icon, activeClass }) => (
             <Link
               key={href}
               href={href}
               onClick={() => setMenuOpen(false)}
-              className="flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-foreground/5 transition-all"
+              className={cn(
+                'flex items-center gap-3 px-4 py-3 rounded-lg text-sm font-medium transition-all',
+                pathname === href
+                  ? activeClass
+                  : 'text-muted-foreground hover:text-foreground hover:bg-foreground/5'
+              )}
             >
               <Icon className="w-4 h-4" />
               {label}

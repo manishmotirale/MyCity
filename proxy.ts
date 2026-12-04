@@ -31,6 +31,7 @@ export default withAuth(
           pathname.startsWith('/report') ||
           pathname.startsWith('/dashboard') ||
           pathname.startsWith('/profile') ||
+          pathname.startsWith('/issue') ||
           pathname.startsWith('/authority') ||
           pathname.startsWith('/admin')
         ) {
@@ -49,6 +50,7 @@ export const config = {
     '/report/:path*',
     '/dashboard/:path*',
     '/profile/:path*',
+    '/issue/:path*',
     '/authority/:path*',
     '/admin/:path*',
   ],
